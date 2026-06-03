@@ -2,8 +2,12 @@
 Módulo aluno.py
 
 Representa um aluno em um sistema acadêmico simples.
-Concentra dados e comportamentos relacionados a notas e aprovação.
+Concentra dados e comportamentos relacionados a notas.
 """
+
+from __future__ import annotations
+
+from avaliacao import ApprovalPolicy, DefaultApprovalPolicy, DefaultMediaCalculator, MediaCalculator
 
 
 class Aluno:
@@ -14,23 +18,28 @@ class Aluno:
         _nome (str): Nome completo do aluno.
         _matricula (str): Código de matrícula do aluno.
         _notas (list[float]): Lista de notas registradas.
-
-    Regras de negócio:
-        - Nota válida deve estar entre 0.0 e 10.0.
-        - Aluno aprovado possui média maior ou igual a 7.0.
+        _media_calculator (MediaCalculator): Estratégia de cálculo da média.
+        _approval_policy (ApprovalPolicy): Estratégia de aprovação.
     """
 
     NOTA_MINIMA = 0.0
     NOTA_MAXIMA = 10.0
-    MEDIA_PARA_APROVACAO = 7.0
 
-    def __init__(self, nome: str, matricula: str) -> None:
+    def __init__(
+        self,
+        nome: str,
+        matricula: str,
+        media_calculator: MediaCalculator | None = None,
+        approval_policy: ApprovalPolicy | None = None,
+    ) -> None:
         """
         Cria um aluno em estado válido.
 
         Args:
             nome: Nome do aluno. Não pode ser vazio.
             matricula: Matrícula do aluno. Não pode ser vazia.
+            media_calculator: Estratégia para calcular a média.
+            approval_policy: Estratégia para decidir aprovação.
 
         Raises:
             ValueError: Se o nome ou a matrícula estiverem vazios.
@@ -44,8 +53,8 @@ class Aluno:
         self._nome = nome.strip()
         self._matricula = matricula.strip()
         self._notas: list[float] = []
-
-        print(f"[INFO] Aluno criado: {self._nome} | matrícula: {self._matricula}")
+        self._media_calculator = media_calculator or DefaultMediaCalculator()
+        self._approval_policy = approval_policy or DefaultApprovalPolicy()
 
     @property
     def nome(self) -> str:
@@ -76,7 +85,6 @@ class Aluno:
             raise ValueError("A nota deve estar entre 0.0 e 10.0.")
 
         self._notas.append(nota)
-        print(f"[INFO] Nota registrada para {self._nome}: {nota}")
 
     def calcular_media(self) -> float:
         """
@@ -85,24 +93,17 @@ class Aluno:
         Returns:
             Média das notas. Retorna 0.0 se não houver notas registradas.
         """
-        if not self._notas:
-            return 0.0
-
-        media = sum(self._notas) / len(self._notas)
-        print(f"[INFO] Média calculada para {self._nome}: {media:.2f}")
-        return media
+        return self._media_calculator.calcular_media(self._notas)
 
     def esta_aprovado(self) -> bool:
         """
-        Informa se o aluno está aprovado.
+        Informa se o aluno está aprovado usando a política de aprovação.
 
         Returns:
-            True se a média for maior ou igual a 7.0, False caso contrário.
+            True se a média atender à política, False caso contrário.
         """
-        aprovado = self.calcular_media() >= self.MEDIA_PARA_APROVACAO
-        situacao = "APROVADO" if aprovado else "REPROVADO"
-        print(f"[INFO] Situação de {self._nome}: {situacao}")
-        return aprovado
+        media = self.calcular_media()
+        return self._approval_policy.esta_aprovado(media)
 
     def obter_situacao(self) -> str:
         """

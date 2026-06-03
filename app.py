@@ -11,12 +11,20 @@ import os
 sys.path.insert(0, os.path.dirname(__file__))
 
 from aluno import Aluno
+from avaliacao import DefaultApprovalPolicy, DefaultMediaCalculator
 
 
 def main() -> None:
     print("[LOG] Iniciando demonstração da classe Aluno.")
 
-    aluno = Aluno("Ana Maria", "CC2026001")
+    media_calculator = DefaultMediaCalculator()
+    approval_policy = DefaultApprovalPolicy()
+    aluno = Aluno(
+        "Ana Maria",
+        "CC2026001",
+        media_calculator=media_calculator,
+        approval_policy=approval_policy,
+    )
 
     print("[LOG] Registrando notas do aluno.")
     aluno.registrar_nota(8.5)
