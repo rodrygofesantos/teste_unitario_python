@@ -116,3 +116,9 @@ Algumas ideias de evolução do projeto:
 ## Observações
 
 O projeto já está preparado para testes e para evolução com novas regras de negócio sem alterar a classe `Aluno` diretamente. A separação de responsabilidade torna o código mais fácil de manter e testar.
+
+---
+
+### Continue na trilha
+
+Este repositório faz parte da trilha **Engenharia de Software**. Veja todas as trilhas no [perfil do Prof. Rodrigo Fernandes dos Santos](https://github.com/rodrygofesantos).
